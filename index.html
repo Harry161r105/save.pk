@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaveKaro.pk — All-in-One Video Downloader</title>
+  <meta name="description" content="SaveKaro.pk — Download videos from YouTube, Facebook, Instagram, TikTok and more. Free, fast & private." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .emerald-glow  { box-shadow: 0 0 24px rgba(16,185,129,.35); }
+    .tab-active    { background: linear-gradient(135deg,#059669,#047857); color:#fff; box-shadow:0 4px 15px rgba(5,150,105,.4); }
+    .tab-inactive  { background:#1e293b; color:#94a3b8; }
+    .tab-inactive:hover { background:#334155; color:#e2e8f0; }
+    .card          { background:#1e293b; border:1px solid #334155; }
+    .input-field   { background:#0f172a; border:1px solid #334155; color:#e2e8f0; }
+    .input-field:focus { outline:none; border-color:#10b981; box-shadow:0 0 0 2px rgba(16,185,129,.2); }
+    .btn-primary   { background:linear-gradient(135deg,#059669,#047857); transition:all .2s; }
+    .btn-primary:hover { background:linear-gradient(135deg,#047857,#065f46); transform:translateY(-1px); box-shadow:0 6px 20px rgba(5,150,105,.4); }
+    .btn-primary:active { transform:translateY(0); }
+    .btn-secondary { background:#334155; color:#e2e8f0; transition:all .2s; }
+    .btn-secondary:hover { background:#475569; }
+    .format-card   { background:#0f172a; border:1px solid #334155; transition:all .2s; }
+    .format-card:hover { border-color:#10b981; background:#0d1f17; }
+    .pulse-dot { animation:pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .spinner { border:3px solid #1e293b; border-top:3px solid #10b981; border-radius:50%; width:28px; height:28px; animation:spin .7s linear infinite; }
+    @keyframes spin { to{ transform:rotate(360deg) } }
+    .modal-bg { background:rgba(0,0,0,.75); backdrop-filter:blur(4px); }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:#0f172a; }
+    ::-webkit-scrollbar-thumb { background:#334155; border-radius:3px; }
+    ::-webkit-scrollbar-thumb:hover { background:#475569; }
+    /* Ad placeholder */
+    .ad-box { background:linear-gradient(135deg,#1e293b,#0f172a); border:1px dashed #334155; min-height:90px; display:flex; align-items:center; justify-content:center; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+
+<!-- ═══════════════════════════ ADSTERRA TOP BANNER ═══════════════════════════ -->
+<!-- REPLACE the comment below with your Adsterra banner ad code -->
+<div class="ad-box w-full text-slate-600 text-xs tracking-widest uppercase">
+  <!-- Adsterra 728×90 / 320×50 Banner Ad — Paste code here -->
+  Advertisement
+</div>
+<!-- ════════════════════════════════════════════════════════════════════════════ -->
+
+<!-- ADSTERRA POPUNDER — Paste popunder script in <head> or here -->
+<!-- <script async src="//your-adsterra-popunder-link.js"></script> -->
+
+<!-- ═══════════════════════ HEADER ═══════════════════════ -->
+<header class="border-b border-slate-800 bg-slate-900/95 sticky top-0 z-40 backdrop-blur">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white font-bold text-sm">SK</div>
+      <span class="font-bold text-lg text-white">SaveKaro<span class="text-emerald-400">.pk</span></span>
+    </div>
+    <div class="flex items-center gap-2" id="headerAuth">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════ HERO ═══════════════════════ -->
+<section class="max-w-5xl mx-auto px-4 pt-10 pb-6 text-center">
+  <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-4 py-1.5 text-emerald-400 text-xs font-semibold mb-4 tracking-wide uppercase">
+    <span class="pulse-dot w-2 h-2 bg-emerald-400 rounded-full inline-block"></span>
+    Free · Fast · No Login Required to Download
+  </div>
+  <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-3 leading-tight">
+    All-in-One <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">Video Downloader</span>
+  </h1>
+  <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto">
+    Download from YouTube, Facebook, Instagram, TikTok, Twitter &amp; 1000+ sites.
+    Even private videos — without cookies or login!
+  </p>
+</section>
+
+<!-- ═══════════════════════ TABS ═══════════════════════ -->
+<div class="max-w-5xl mx-auto px-4 mb-6">
+  <div class="flex gap-2 p-1 bg-slate-800 rounded-xl w-fit mx-auto">
+    <button onclick="switchTab('public')" id="tab-public"
+      class="tab-active px-5 py-2.5 rounded-lg text-sm font-semibold transition-all">
+      📥 Public Downloader
+    </button>
+    <button onclick="switchTab('private')" id="tab-private"
+      class="tab-inactive px-5 py-2.5 rounded-lg text-sm font-semibold transition-all">
+      🔒 Private Downloader
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TAB 1 — PUBLIC ═══════════════════════ -->
+<div id="panel-public" class="max-w-5xl mx-auto px-4">
+  <div class="card rounded-2xl p-6 sm:p-8 mb-6">
+    <h2 class="text-lg font-semibold text-white mb-1">Download Public Videos</h2>
+    <p class="text-slate-400 text-sm mb-5">Paste any public video URL from YouTube, Facebook, Instagram, TikTok, Twitter and more.</p>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input id="publicUrl" type="url" placeholder="https://www.youtube.com/watch?v=... or any video URL"
+        class="input-field flex-1 rounded-xl px-4 py-3 text-sm placeholder-slate-500"
+        onkeydown="if(event.key==='Enter') fetchPublic()" />
+      <button onclick="fetchPublic()" id="btnFetch"
+        class="btn-primary text-white font-semibold px-6 py-3 rounded-xl text-sm flex items-center gap-2 justify-center whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 8l-3-3m3 3l3-3"/>
+        </svg>
+        Get Download Links
+      </button>
+    </div>
+
+    <!-- Supported sites -->
+    <div class="mt-4 flex flex-wrap gap-2">
+      <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full">YouTube</span>
+      <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full">Facebook</span>
+      <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full">Instagram</span>
+      <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full">TikTok</span>
+      <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full">Twitter/X</span>
+      <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full">Vimeo</span>
+      <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full">Dailymotion</span>
+      <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-full">+ 1000 more</span>
+    </div>
+  </div>
+
+  <!-- Public Result -->
+  <div id="publicResult" class="hidden"></div>
+  <div id="publicLoader" class="hidden flex justify-center py-10">
+    <div class="text-center">
+      <div class="spinner mx-auto mb-3"></div>
+      <p class="text-slate-400 text-sm">Fetching video info…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TAB 2 — PRIVATE ═══════════════════════ -->
+<div id="panel-private" class="max-w-5xl mx-auto px-4 hidden">
+  <div class="card rounded-2xl p-6 sm:p-8 mb-6">
+    <div class="flex items-start gap-3 mb-5">
+      <div class="w-10 h-10 flex-shrink-0 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 text-lg">🔒</div>
+      <div>
+        <h2 class="text-lg font-semibold text-white">Private Video Downloader <span class="ml-2 text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">No Cookies Needed</span></h2>
+        <p class="text-slate-400 text-sm mt-0.5">Works without sharing your account password or session cookies. Just paste the page HTML.</p>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="grid sm:grid-cols-2 gap-3 mb-5">
+      <!-- Mobile -->
+      <div class="bg-slate-800/70 rounded-xl p-4 border border-slate-700">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-lg">📱</span>
+          <span class="font-semibold text-white text-sm">On Mobile</span>
+        </div>
+        <ol class="text-slate-400 text-xs space-y-1.5 list-decimal list-inside">
+          <li>Open the private video page in your browser</li>
+          <li>In the address bar, add <code class="bg-slate-700 text-emerald-400 px-1 rounded">view-source:</code> before the URL</li>
+          <li class="text-emerald-300 font-medium">Example: <code class="bg-slate-700 text-emerald-400 px-1 rounded">view-source:https://fb.com/video/123</code></li>
+          <li>Select ALL (long-press → Select All) and Copy</li>
+          <li>Paste below and click Fetch</li>
+        </ol>
+      </div>
+      <!-- PC -->
+      <div class="bg-slate-800/70 rounded-xl p-4 border border-slate-700">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-lg">💻</span>
+          <span class="font-semibold text-white text-sm">On PC / Desktop</span>
+        </div>
+        <ol class="text-slate-400 text-xs space-y-1.5 list-decimal list-inside">
+          <li>Open the private video page in your browser</li>
+          <li>Press <kbd class="bg-slate-700 text-emerald-400 px-1 rounded text-[10px]">Ctrl</kbd> + <kbd class="bg-slate-700 text-emerald-400 px-1 rounded text-[10px]">U</kbd> to open source</li>
+          <li>Press <kbd class="bg-slate-700 text-emerald-400 px-1 rounded text-[10px]">Ctrl</kbd> + <kbd class="bg-slate-700 text-emerald-400 px-1 rounded text-[10px]">A</kbd> then <kbd class="bg-slate-700 text-emerald-400 px-1 rounded text-[10px]">Ctrl</kbd> + <kbd class="bg-slate-700 text-emerald-400 px-1 rounded text-[10px]">C</kbd></li>
+          <li>Paste below and click Fetch</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Optional page URL hint -->
+    <div class="mb-3">
+      <label class="text-xs text-slate-400 block mb-1">Original Page URL <span class="text-slate-600">(optional — helps resolve relative links)</span></label>
+      <input id="privateUrl" type="url" placeholder="https://www.facebook.com/video/123456..."
+        class="input-field w-full rounded-xl px-4 py-3 text-sm placeholder-slate-500" />
+    </div>
+
+    <!-- HTML Source input -->
+    <div class="mb-4">
+      <label class="text-xs text-slate-400 block mb-1">
+        Paste Full Page HTML Source *
+        <span id="htmlCharCount" class="ml-2 text-emerald-500 font-mono"></span>
+      </label>
+      <textarea id="privateHtml" rows="8"
+        placeholder="Paste the full page HTML source here…&#10;&#10;(view-source: on mobile | Ctrl+U on PC)"
+        class="input-field w-full rounded-xl px-4 py-3 text-xs font-mono placeholder-slate-600 resize-y"
+        oninput="updateCharCount()"></textarea>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3">
+      <button onclick="clearPrivate()" class="btn-secondary rounded-xl px-5 py-3 text-sm font-medium">
+        Clear
+      </button>
+      <button onclick="fetchPrivate()" id="btnPrivateFetch"
+        class="btn-primary text-white font-semibold px-6 py-3 rounded-xl text-sm flex items-center gap-2 justify-center flex-1">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+        </svg>
+        Extract Download Links
+      </button>
+    </div>
+  </div>
+
+  <!-- Private Result -->
+  <div id="privateResult" class="hidden"></div>
+  <div id="privateLoader" class="hidden flex justify-center py-10">
+    <div class="text-center">
+      <div class="spinner mx-auto mb-3"></div>
+      <p class="text-slate-400 text-sm">Scanning HTML for video links…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ BOTTOM AD ═══════════════════════ -->
+<div class="max-w-5xl mx-auto px-4 mt-8 mb-4">
+  <div class="ad-box rounded-xl text-slate-600 text-xs tracking-widest uppercase">
+    <!-- Adsterra 728×90 / 320×50 Banner Ad — Paste code here -->
+    Advertisement
+  </div>
+</div>
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<footer class="border-t border-slate-800 mt-8">
+  <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-500 text-xs">
+    <div class="flex items-center gap-1.5">
+      <div class="w-5 h-5 rounded bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white font-bold text-[9px]">SK</div>
+      <span>SaveKaro.pk © 2024. For personal use only.</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="#" class="hover:text-emerald-400 transition-colors">Terms</a>
+      <a href="#" class="hover:text-emerald-400 transition-colors">Privacy</a>
+      <a href="#" class="hover:text-emerald-400 transition-colors">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════ AUTH MODAL ═══════════════════════ -->
+<div id="authModal" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center p-4">
+  <div class="card rounded-2xl w-full max-w-sm shadow-2xl p-7 relative">
+    <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-500 hover:text-white text-xl leading-none">✕</button>
+
+    <!-- Login -->
+    <div id="formLogin">
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-white">Welcome Back</h3>
+        <p class="text-slate-400 text-sm mt-1">Sign in to your SaveKaro account</p>
+      </div>
+      <div class="space-y-3">
+        <input id="loginEmail" type="email" placeholder="Email address"
+          class="input-field w-full rounded-xl px-4 py-3 text-sm" />
+        <input id="loginPassword" type="password" placeholder="Password"
+          class="input-field w-full rounded-xl px-4 py-3 text-sm"
+          onkeydown="if(event.key==='Enter') submitLogin()" />
+      </div>
+      <div id="loginError" class="hidden mt-3 text-red-400 text-xs bg-red-500/10 rounded-lg px-3 py-2"></div>
+      <button onclick="submitLogin()"
+        class="btn-primary w-full text-white font-semibold py-3 rounded-xl mt-4 text-sm">
+        Sign In
+      </button>
+      <p class="text-center text-slate-500 text-xs mt-4">
+        Don't have an account?
+        <button onclick="toggleForm('signup')" class="text-emerald-400 hover:underline ml-1">Create one</button>
+      </p>
+    </div>
+
+    <!-- Signup -->
+    <div id="formSignup" class="hidden">
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-white">Create Account</h3>
+        <p class="text-slate-400 text-sm mt-1">Join SaveKaro.pk for free</p>
+      </div>
+      <div class="space-y-3">
+        <input id="signupName" type="text" placeholder="Your name"
+          class="input-field w-full rounded-xl px-4 py-3 text-sm" />
+        <div class="relative">
+          <input id="signupEmail" type="email" placeholder="Email address"
+            class="input-field w-full rounded-xl px-4 py-3 text-sm pr-10"
+            onblur="checkEmailTaken()" />
+          <span id="emailStatus" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm"></span>
+        </div>
+        <input id="signupPassword" type="password" placeholder="Password (min 6 chars)"
+          class="input-field w-full rounded-xl px-4 py-3 text-sm"
+          onkeydown="if(event.key==='Enter') submitSignup()" />
+      </div>
+      <div id="signupError" class="hidden mt-3 text-red-400 text-xs bg-red-500/10 rounded-lg px-3 py-2"></div>
+      <div id="signupSuccess" class="hidden mt-3 text-emerald-400 text-xs bg-emerald-500/10 rounded-lg px-3 py-2"></div>
+      <button onclick="submitSignup()"
+        class="btn-primary w-full text-white font-semibold py-3 rounded-xl mt-4 text-sm">
+        Create Account
+      </button>
+      <p class="text-center text-slate-500 text-xs mt-4">
+        Already have an account?
+        <button onclick="toggleForm('login')" class="text-emerald-400 hover:underline ml-1">Sign in</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ JAVASCRIPT ═══════════════════════ -->
+<script>
+/* ─── State ─── */
+let currentUser = null;
+
+/* ─── Init ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  checkSession();
+});
+
+async function checkSession() {
+  try {
+    const r = await fetch('/api/me');
+    const d = await r.json();
+    if (d.loggedIn) { currentUser = d.username; renderHeader(); }
+    else renderHeader();
+  } catch { renderHeader(); }
+}
+
+/* ─── Header ─── */
+function renderHeader() {
+  const el = document.getElementById('headerAuth');
+  if (currentUser) {
+    el.innerHTML = `
+      <span class="text-slate-400 text-sm hidden sm:block">👋 <span class="text-emerald-400 font-semibold">${escHtml(currentUser)}</span></span>
+      <button onclick="doLogout()" class="btn-secondary text-xs px-3 py-1.5 rounded-lg">Logout</button>
+    `;
+  } else {
+    el.innerHTML = `
+      <button onclick="openModal('login')" class="btn-secondary text-xs px-3 py-1.5 rounded-lg">Login</button>
+      <button onclick="openModal('signup')" class="btn-primary text-white text-xs px-3 py-1.5 rounded-lg">Sign Up</button>
+    `;
+  }
+}
+
+/* ─── Tabs ─── */
+function switchTab(tab) {
+  ['public','private'].forEach(t => {
+    document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`tab-${t}`).className =
+      `${t===tab?'tab-active':'tab-inactive'} px-5 py-2.5 rounded-lg text-sm font-semibold transition-all`;
+  });
+}
+
+/* ─── Public Downloader ─── */
+async function fetchPublic() {
+  const url = document.getElementById('publicUrl').value.trim();
+  if (!url) { showPublicError('Please enter a video URL.'); return; }
+
+  showLoader('publicLoader', true);
+  hideResult('publicResult');
+  setLoading('btnFetch', true);
+
+  try {
+    const r = await fetch('/api/fetch', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url })
+    });
+    const d = await r.json();
+    if (d.success) renderResult('publicResult', d);
+    else showPublicError(d.message || 'Failed to fetch video.');
+  } catch {
+    showPublicError('Network error. Please try again.');
+  } finally {
+    showLoader('publicLoader', false);
+    setLoading('btnFetch', false);
+  }
+}
+
+function showPublicError(msg) {
+  const el = document.getElementById('publicResult');
+  el.innerHTML = errorCard(msg);
+  el.classList.remove('hidden');
+}
+
+/* ─── Private Downloader ─── */
+function updateCharCount() {
+  const len = document.getElementById('privateHtml').value.length;
+  const el = document.getElementById('htmlCharCount');
+  el.textContent = len > 0 ? `${len.toLocaleString()} chars` : '';
+  el.className = `ml-2 font-mono ${len > 5000 ? 'text-emerald-500' : len > 0 ? 'text-yellow-500' : 'text-emerald-500'}`;
+}
+
+function clearPrivate() {
+  document.getElementById('privateHtml').value = '';
+  document.getElementById('privateUrl').value = '';
+  document.getElementById('htmlCharCount').textContent = '';
+  hideResult('privateResult');
+}
+
+async function fetchPrivate() {
+  const html = document.getElementById('privateHtml').value.trim();
+  const url  = document.getElementById('privateUrl').value.trim();
+
+  if (!html) { showPrivateError('Please paste the HTML source of the video page.'); return; }
+  if (html.length < 200) { showPrivateError('The pasted HTML seems too short. Please copy the full page source.'); return; }
+
+  showLoader('privateLoader', true);
+  hideResult('privateResult');
+  setLoading('btnPrivateFetch', true);
+
+  try {
+    const r = await fetch('/api/fetch-private-html', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ html, url })
+    });
+    const d = await r.json();
+    if (d.success) renderResult('privateResult', d, d.method);
+    else showPrivateError(d.message || 'No video found in the HTML source.');
+  } catch {
+    showPrivateError('Network error. Please try again.');
+  } finally {
+    showLoader('privateLoader', false);
+    setLoading('btnPrivateFetch', false);
+  }
+}
+
+function showPrivateError(msg) {
+  const el = document.getElementById('privateResult');
+  el.innerHTML = errorCard(msg);
+  el.classList.remove('hidden');
+}
+
+/* ─── Result Renderer ─── */
+function renderResult(targetId, data, method) {
+  const el = document.getElementById(targetId);
+  const methodBadge = method ? `<span class="ml-2 text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-mono uppercase">${escHtml(method)}</span>` : '';
+
+  const thumbHtml = data.thumbnail
+    ? `<img src="${escHtml(data.thumbnail)}" class="w-full object-cover max-h-48 rounded-xl mb-4" onerror="this.style.display='none'" />`
+    : '';
+
+  const metaHtml = [
+    data.duration ? `<span class="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full">⏱ ${escHtml(data.duration)}</span>` : '',
+    data.uploader && data.uploader !== 'Unknown' ? `<span class="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full">👤 ${escHtml(data.uploader)}</span>` : '',
+  ].filter(Boolean).join('');
+
+  const formatsHtml = (data.formats || []).map(f => {
+    const sizeLabel = f.filesize ? `<span class="text-slate-500 text-xs">${escHtml(f.filesize)}</span>` : '';
+    return `
+      <div class="format-card rounded-xl p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 flex-shrink-0 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+            <span class="text-emerald-400 text-[10px] font-bold uppercase">${escHtml(f.ext)}</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-white truncate">${escHtml(f.label)}</div>
+            ${sizeLabel}
+          </div>
+        </div>
+        <a href="${escHtml(f.url)}" download target="_blank" rel="noopener"
+          class="btn-primary text-white text-xs px-4 py-2 rounded-lg font-semibold flex-shrink-0 flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 8l-3-3m3 3l3-3"/>
+          </svg>
+          Download
+        </a>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="card rounded-2xl p-6 mb-6">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+        <span class="text-emerald-400 text-sm font-semibold">Video Found! ${methodBadge}</span>
+      </div>
+      ${thumbHtml}
+      <h3 class="text-white font-bold text-base mb-2 leading-snug">${escHtml(data.title || 'Untitled Video')}</h3>
+      ${metaHtml ? `<div class="flex flex-wrap gap-1.5 mb-4">${metaHtml}</div>` : ''}
+      <div class="border-t border-slate-700 pt-4">
+        <p class="text-xs text-slate-400 mb-3 font-semibold uppercase tracking-wider">Available Formats</p>
+        <div class="space-y-2">${formatsHtml || '<p class="text-slate-500 text-sm">No direct download links found.</p>'}</div>
+      </div>
+      <p class="text-slate-600 text-xs mt-4">⚠️ For personal use only. Respect copyright laws.</p>
+    </div>`;
+  el.classList.remove('hidden');
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function errorCard(msg) {
+  return `
+    <div class="card rounded-2xl p-5 mb-6 border-red-500/30">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 flex-shrink-0 bg-red-500/10 rounded-xl flex items-center justify-center text-red-400 text-lg">⚠</div>
+        <div>
+          <p class="text-red-400 font-semibold text-sm mb-1">Could Not Fetch Video</p>
+          <p class="text-slate-400 text-sm">${escHtml(msg)}</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ─── Auth ─── */
+function openModal(form) {
+  document.getElementById('authModal').classList.remove('hidden');
+  toggleForm(form);
+}
+function closeModal() {
+  document.getElementById('authModal').classList.add('hidden');
+  clearErrors();
+}
+function toggleForm(f) {
+  document.getElementById('formLogin').classList.toggle('hidden', f !== 'login');
+  document.getElementById('formSignup').classList.toggle('hidden', f !== 'signup');
+  clearErrors();
+}
+function clearErrors() {
+  ['loginError','signupError','signupSuccess'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.add('hidden');
+    el.textContent = '';
+  });
+  document.getElementById('emailStatus').textContent = '';
+}
+
+async function submitLogin() {
+  const email    = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl    = document.getElementById('loginError');
+  errEl.classList.add('hidden');
+
+  if (!email || !password) { showErr(errEl, 'Please fill in all fields.'); return; }
+
+  try {
+    const r = await fetch('/api/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password })
+    });
+    const d = await r.json();
+    if (d.success) { currentUser = d.username; renderHeader(); closeModal(); }
+    else showErr(errEl, d.message || 'Login failed.');
+  } catch { showErr(errEl, 'Network error.'); }
+}
+
+async function submitSignup() {
+  const username = document.getElementById('signupName').value.trim();
+  const email    = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  const errEl    = document.getElementById('signupError');
+  const sucEl    = document.getElementById('signupSuccess');
+  errEl.classList.add('hidden'); sucEl.classList.add('hidden');
+
+  if (!username || !email || !password) { showErr(errEl, 'Please fill in all fields.'); return; }
+  if (password.length < 6) { showErr(errEl, 'Password must be at least 6 characters.'); return; }
+
+  try {
+    const r = await fetch('/api/signup', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username, email, password })
+    });
+    const d = await r.json();
+    if (d.success) {
+      sucEl.textContent = d.message;
+      sucEl.classList.remove('hidden');
+      setTimeout(() => toggleForm('login'), 1500);
+    } else showErr(errEl, d.message || 'Signup failed.');
+  } catch { showErr(errEl, 'Network error.'); }
+}
+
+async function checkEmailTaken() {
+  const email = document.getElementById('signupEmail').value.trim();
+  const statusEl = document.getElementById('emailStatus');
+  if (!email) { statusEl.textContent = ''; return; }
+  try {
+    const r = await fetch('/api/check-email', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email })
+    });
+    const d = await r.json();
+    statusEl.textContent = d.taken ? '✗' : '✓';
+    statusEl.className = `absolute right-3 top-1/2 -translate-y-1/2 text-sm ${d.taken ? 'text-red-400' : 'text-emerald-400'}`;
+  } catch { statusEl.textContent = ''; }
+}
+
+async function doLogout() {
+  await fetch('/api/logout', { method: 'POST' });
+  currentUser = null;
+  renderHeader();
+}
+
+/* ─── Utilities ─── */
+function showErr(el, msg) { el.textContent = msg; el.classList.remove('hidden'); }
+function hideResult(id) { const el = document.getElementById(id); el.innerHTML=''; el.classList.add('hidden'); }
+function showLoader(id, show) { document.getElementById(id).classList.toggle('hidden', !show); }
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.style.opacity = loading ? '0.7' : '1';
+  btn.style.cursor = loading ? 'wait' : '';
+}
+
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+
+// Close modal on backdrop click
+document.getElementById('authModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
